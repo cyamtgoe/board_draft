@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>益起動益菌專案 2026/08｜督導分配看板</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --cream:#FAF7F2;--yellow:#F5C42A;--yel-d:#D4A000;--yel-l:#FEF5CC;
+  --navy:#1A2D55;--blue:#2D5BE3;--blue-l:#E6ECFC;
+  --green:#1B7A48;--green-l:#E0F5EA;
+  --coral:#E85A2A;--coral-l:#FCE8E0;
+  --pink:#E8496A;--pink-l:#FCE8ED;
+  --purple:#6B3FA0;--purple-l:#F2ECFC;
+  --teal:#0A6B6B;--teal-l:#E2F4F4;
+  --gray:#5A5A6A;--gray-l:#F2F2F5;
+  --white:#FFFFFF;--text:#1A1A2E;--text-m:#4A4A58;--text-s:#9090A8;
+  --rule:#D8D4C8;
+}
+body{background:linear-gradient(145deg,#F3EEFF 0%,#EDE8FF 50%,#E8EEFF 100%);min-height:100vh;font-family:'Arial',sans-serif;padding:16px}
+
+/* TOP BAR */
+.topbar{display:flex;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+.topbar-title{font-size:15px;font-weight:600;color:#3B2878;flex:1}
+.topbar-sub{font-size:11px;color:#7B68C0;margin-top:2px}
+.pills{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.pill{font-size:11px;border-radius:20px;padding:3px 10px;background:rgba(255,255,255,0.7);color:#3B2878;border:0.5px solid rgba(107,77,200,0.15)}
+.pill strong{color:#5B3DBE}
+.btn{font-size:11px;padding:5px 14px;border-radius:20px;border:none;cursor:pointer;font-weight:500;transition:all 0.15s;display:flex;align-items:center;gap:5px}
+.btn-save{background:#5B3DBE;color:#fff}
+.btn-save:hover{background:#4930A8}
+.btn-export{background:#F5C42A;color:#1A2D55}
+.btn-export:hover{background:#D4A000}
+.btn-reset{background:rgba(255,255,255,0.6);color:#5B3DBE;border:0.5px solid rgba(107,77,200,0.3)}
+.btn-reset:hover{background:rgba(255,255,255,0.9)}
+.btn:disabled{opacity:0.5;cursor:default}
+
+/* TOAST */
+.toast{position:fixed;top:20px;right:20px;background:#1A2D55;color:#fff;padding:10px 18px;border-radius:10px;font-size:12px;z-index:999;opacity:0;transform:translateY(-10px);transition:all 0.3s;pointer-events:none}
+.toast.show{opacity:1;transform:translateY(0)}
+
+/* SCROLL AREA */
+.scroll-area{display:flex;gap:10px;overflow-x:auto;padding-bottom:10px;scrollbar-width:thin;scrollbar-color:rgba(107,77,200,0.2) transparent}
+
+/* COLUMN */
+.col{min-width:200px;width:200px;flex-shrink:0;display:flex;flex-direction:column;gap:6px}
+.col-hd{background:rgba(255,255,255,0.88);border-radius:12px;padding:10px 11px;border:0.5px solid rgba(107,77,200,0.12)}
+.col-avatar{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;color:#fff;margin-bottom:6px}
+.col-name{font-size:13px;font-weight:600;color:#2A1E5C}
+.col-style{font-size:10px;color:#8B7BC0;margin-top:1px}
+.col-meta{display:flex;align-items:center;gap:4px;margin-top:6px;flex-wrap:wrap}
+.badge{font-size:10px;border-radius:5px;padding:2px 6px;line-height:1.4}
+.badge-cap-ok{background:#E2F5E9;color:#1B7A3E}
+.badge-cap-warn{background:#FFF3E0;color:#B45B0F}
+.badge-cap-over{background:#FDEAEA;color:#A32020}
+.badge-avail{background:rgba(107,77,200,0.1);color:#5B3DBE}
+.badge-level-high{background:#EDE8FF;color:#4930A8}
+.badge-level-mid{background:#F0F0F0;color:#5A5A6A}
+.drop-zone{flex:1;min-height:90px;border-radius:12px;border:1.5px dashed rgba(107,77,200,0.2);background:rgba(255,255,255,0.5);padding:6px;display:flex;flex-direction:column;gap:5px;transition:all 0.15s}
+.drop-zone.dov{background:rgba(107,77,200,0.08);border-color:rgba(107,77,200,0.5)}
+.empty-hint{font-size:11px;color:rgba(107,77,200,0.4);text-align:center;padding:12px 6px;width:100%}
+
+/* STORE CARD */
+.store-card{background:rgba(255,255,255,0.92);border-radius:9px;padding:7px 9px;border:0.5px solid rgba(107,77,200,0.15);cursor:grab;user-select:none;transition:opacity 0.15s,transform 0.1s}
+.store-card:hover{border-color:rgba(107,77,200,0.35);background:#fff}
+.store-card:active{cursor:grabbing;opacity:0.7;transform:scale(0.97)}
+.store-card.dragging{opacity:0.35}
+.sc-top{display:flex;align-items:flex-start;justify-content:space-between;gap:4px}
+.sc-name{font-size:12px;font-weight:600;color:#2A1E5C;line-height:1.3;flex:1}
+.sc-alert{font-size:11px;color:#B84040}
+.sc-tags{display:flex;gap:3px;flex-wrap:wrap;margin-top:4px}
+.tag{font-size:10px;border-radius:4px;padding:1px 5px;line-height:1.4}
+.tag-A{background:#E6F0FF;color:#1A4A9A}
+.tag-A1{background:#1A4A9A;color:#fff}
+.tag-A2{background:#2E6AB5;color:#fff}
+.tag-B{background:#EDE8FF;color:#3C2878}
+.tag-B1{background:#5B3DBE;color:#fff}
+.tag-B2{background:#7B5DE0;color:#fff}
+.tag-C{background:#E4F5E4;color:#1A6B1A}
+.tag-sp{background:#FEF0F8;color:#8A2260}
+.tag-warn{background:#FFF3E0;color:#9A5010}
+.tag-ok{background:#E2F5E9;color:#1B7A3E}
+.wave-row{display:flex;gap:3px;margin-top:5px}
+.wv{font-size:10px;border-radius:4px;padding:2px 6px;border:0.5px solid rgba(107,77,200,0.2);background:rgba(107,77,200,0.06);cursor:pointer;color:#7B68C0;transition:all 0.12s;line-height:1.4}
+.wv:hover{background:rgba(107,77,200,0.15)}
+.wv.sel{background:#5B3DBE;color:#fff;border-color:#5B3DBE}
+
+/* 店舖特質與配對理由 */
+.sc-traits{margin-top:5px;font-size:10px;color:#5A5A7A;line-height:1.5;border-top:0.5px solid rgba(107,77,200,0.1);padding-top:5px}
+.sc-reason{margin-top:3px;font-size:10px;color:#2A6B4A;background:#F0FBF5;border-radius:4px;padding:3px 6px;line-height:1.4}
+.trait-row{display:flex;gap:4px;flex-wrap:wrap;margin-top:3px}
+.trait{font-size:9px;border-radius:3px;padding:1px 5px;background:#F3F0FF;color:#5B3DBE}
+
+/* UNASSIGNED */
+.unassigned-section{margin-top:14px}
+.uns-label{font-size:12px;color:#7B68C0;margin-bottom:7px;font-weight:500}
+.uns-zone{display:flex;flex-wrap:wrap;gap:6px;min-height:50px;padding:8px;border-radius:12px;border:1.5px dashed rgba(107,77,200,0.25);background:rgba(255,255,255,0.45);transition:all 0.15s}
+.uns-zone.dov{background:rgba(107,77,200,0.08);border-color:rgba(107,77,200,0.5)}
+.uns-zone .store-card{min-width:130px}
+
+/* FOOTER NOTES */
+.footer-notes{margin-top:20px;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.note-card{background:rgba(255,255,255,0.75);border-radius:12px;padding:12px 14px;border:0.5px solid rgba(107,77,200,0.12)}
+.note-title{font-size:12px;font-weight:600;color:#3B2878;margin-bottom:8px}
+.schedule-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.sch-item{border-radius:8px;padding:7px 9px}
+.sch-item.prep{background:rgba(107,77,200,0.07);border:0.5px solid rgba(107,77,200,0.15)}
+.sch-item.open{background:rgba(78,130,210,0.07);border:0.5px solid rgba(78,130,210,0.2)}
+.sch-wave{font-size:10px;font-weight:600;margin-bottom:2px}
+.sch-wave.prep{color:#5B3DBE}
+.sch-wave.open{color:#2255A8}
+.sch-date{font-size:11px;color:#4A3A7A}
+.sup-list{display:flex;flex-direction:column;gap:5px}
+.sup-row{display:flex;gap:8px;align-items:flex-start}
+.sup-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;margin-top:4px}
+.sup-rname{font-size:11px;font-weight:600;color:#2A1E5C}
+.sup-rdesc{font-size:10px;color:#7B68C0;line-height:1.4;margin-top:1px}
+
+/* EXPORT OVERLAY */
+.export-overlay{display:none;position:fixed;inset:0;background:rgba(26,45,85,0.7);z-index:100;align-items:center;justify-content:center}
+.export-overlay.show{display:flex}
+.export-box{background:#fff;border-radius:16px;padding:24px;max-width:400px;width:90%;text-align:center}
+.export-box h3{font-size:15px;color:#1A2D55;margin-bottom:8px}
+.export-box p{font-size:12px;color:#7B68C0;margin-bottom:16px;line-height:1.6}
+.export-actions{display:flex;gap:8px;justify-content:center}
+.progress-bar{width:100%;height:4px;background:#EDE8FF;border-radius:2px;margin-top:12px;overflow:hidden;display:none}
+.progress-fill{height:100%;background:#5B3DBE;border-radius:2px;animation:progress 2s ease-in-out forwards}
+@keyframes progress{from{width:0}to{width:100%}}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div>
+    <div class="topbar-title">益起動益菌專案 2026/08｜督導分配看板</div>
+    <div class="topbar-sub">拖拉店舖卡片調整分組 · W1–W4 切換開賣波次 · 每卡顯示店舖特質與配對理由</div>
+  </div>
+  <div class="pills">
+    <div class="pill">已分配 <strong id="ac">0</strong> 間</div>
+    <div class="pill">未分配 <strong id="uc">0</strong> 間</div>
+  </div>
+  <button class="btn btn-save" onclick="saveState()">💾 儲存配置</button>
+  <button class="btn btn-export" onclick="showExportDialog()">📥 匯出 PNG</button>
+  <button class="btn btn-reset" onclick="resetAll()">↺ 重置</button>
+</div>
+
+<div id="board-cols" class="scroll-area"></div>
+
+<div class="unassigned-section">
+  <div class="uns-label">未分配店舖</div>
+  <div class="uns-zone" id="unassigned-zone"
+    ondragover="onDragOver(event,'__unassigned')"
+    ondragleave="onDragLeave(event,'__unassigned')"
+    ondrop="onDrop(event,'__unassigned')">
+  </div>
+</div>
+
+<div class="footer-notes">
+  <div class="note-card">
+    <div class="note-title">預計時程參考</div>
+    <div class="schedule-grid">
+      <div class="sch-item prep"><div class="sch-wave prep">預備週 W1</div><div class="sch-date">7/6 開始</div></div>
+      <div class="sch-item prep"><div class="sch-wave prep">預備週 W2</div><div class="sch-date">7/13 開始</div></div>
+      <div class="sch-item prep"><div class="sch-wave prep">預備週 W3</div><div class="sch-date">7/20 開始</div></div>
+      <div class="sch-item prep"><div class="sch-wave prep">預備週 W4</div><div class="sch-date">7/27 開始</div></div>
+      <div class="sch-item open"><div class="sch-wave open">開賣 W1（8/3）</div><div class="sch-date">榕榕、小鬼</div></div>
+      <div class="sch-item open"><div class="sch-wave open">開賣 W2（8/10）</div><div class="sch-date">艾兒、Gigi、吐司</div></div>
+      <div class="sch-item open"><div class="sch-wave open">開賣 W3（8/17）</div><div class="sch-date">Niki、Sammi</div></div>
+      <div class="sch-item open"><div class="sch-wave open">開賣 W4（8/24）</div><div class="sch-date">玲玲、宜欣</div></div>
+    </div>
+  </div>
+  <div class="note-card">
+    <div class="note-title">督導特質分類</div>
+    <div class="sup-list" id="sup-legend"></div>
+  </div>
+</div>
+
+<!-- Export dialog -->
+<div class="export-overlay" id="export-overlay">
+  <div class="export-box">
+    <h3>匯出分配圖</h3>
+    <p>將目前看板轉存為 PNG 圖片，方便傳給主管確認。</p>
+    <div class="export-actions">
+      <button class="btn btn-export" id="export-btn" onclick="doExport()">📥 下載 PNG</button>
+      <button class="btn btn-reset" onclick="hideExportDialog()">取消</button>
+    </div>
+    <div class="progress-bar" id="export-progress"><div class="progress-fill"></div></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const SUPS=[
+  {id:"rong",  name:"榕榕", level:"高",avail:"8/3–8/16",   cap:3,style:"旗艦型",  color:"#4D6BD4",desc:"績優出身·平均130盒·溫暖有愛，適合資質好有機會創佳績的店",isSenior:false},
+  {id:"gui",   name:"小鬼", level:"中",avail:"全程",        cap:3,style:"暖心型",  color:"#D4736A",desc:"目標感較弱，適合入門小店、想學專案架構的店。優先帶信義永康、圓山花博",isSenior:false},
+  {id:"er",    name:"艾兒", level:"高",avail:"全程",        cap:3,style:"架構型",  color:"#2E8B6A",desc:"溫吞有原則·認真口宣回饋，適合乖乖有架構認真學習的店",isSenior:false},
+  {id:"gigi",  name:"Gigi", level:"高",avail:"避8/17",      cap:3,style:"架構型",  color:"#2A7A3E",desc:"績優南部出身·益菌經驗豐富，適合依賴SOP回饋學習的店",isSenior:false},
+  {id:"toast", name:"吐司", level:"中",avail:"8/10週限",    cap:2,style:"媒體型",  color:"#7B3DBE",desc:"擅長社群媒體，僅8/10開賣週可出",isSenior:false},
+  {id:"niki",  name:"Niki", level:"高",avail:"8/17–8/30",   cap:3,style:"實戰型",  color:"#7C4DBE",desc:"銷售強·講師·應變靈活，適合高度配合誠心學習的店",isSenior:false},
+  {id:"ling",  name:"玲玲", level:"中",avail:"全程",        cap:2,style:"架構首發",color:"#C07820",desc:"年資深但首度出任務，適合穩定乖巧有基礎的店",isSenior:false},
+  {id:"yi",    name:"宜欣", level:"中",avail:"全程",        cap:2,style:"暖心型",  color:"#B84080",desc:"暖心服務講師·目標感較弱，適合入門小店需要鼓勵的店",isSenior:false},
+  {id:"sammi", name:"Sammi",level:"中",avail:"全程",        cap:2,style:"理性型",  color:"#7A6A9A",desc:"適合需要緊盯或溝通凝聚共識的店舖",isSenior:true},
+];
+
+// traits: [群組活躍度, 衛教熟悉度, 店舖特色備注, 志願達成, 配對理由]
+const STORES=[
+  // W1 榕榕 (8/3)
+  {id:"pingzhen", name:"平鎮環南",group:"A",  wave:1,sup:"rong",
+   alertFlag:false,
+   traits:["群組：中","衛教：部分熟悉","首次專案","志願W3→W1調整"],
+   reason:"A群潛力店·首次參與需要暖心帶領·榕榕溫暖有愛氣場合適；環南在W1可與中壢高中W2錯開（硬性限制）"},
+  {id:"zhongke",  name:"台中中科",group:"A",  wave:1,sup:"rong",
+   alertFlag:false,
+   traits:["群組：中","衛教：部分熟悉","曾執行1次","志願W1✓"],
+   reason:"A群、志願首選W1、台中區域同榕榕W1台中路線集中；曾參加但近年重蛋白需要拉回，榕榕旗艦帶法可刺激衝勁"},
+  {id:"liming",   name:"台中黎明",group:"B2", wave:1,sup:"rong",
+   alertFlag:false,
+   traits:["群組：中","衛教：大多不熟悉","首次專案","⚠ Melody 8/12-16出國"],
+   reason:"B2群、Melody強指定W1（8/12前出國）為硬性限制；台中區域同榕榕集中；需要衛教基礎建立，榕榕口宣能力強適配"},
+
+  // W1 小鬼 (8/3)
+  {id:"yongkang", name:"信義永康",group:"B",  wave:1,sup:"gui",
+   alertFlag:true,
+   traits:["群組：低","衛教：全員持證","⚠ 正職僅2人","⚠ Emily 8/20–8/24出國","志願W2→W1調整"],
+   reason:"正職2人為弱項；Emily出國限制避開W3，故調整W1；小鬼帶法輕柔不造成壓力，適合人力吃緊、需要學架構而非被逼績效的店"},
+  {id:"heping",   name:"和平科技",group:"B1", wave:1,sup:"gui",
+   alertFlag:false,
+   traits:["群組：中","衛教：部分熟悉","首次專案","TAM大(500)","志願W3→W1調整"],
+   reason:"B1群、大店TAM500、首次專案，積極配合但衛教尚在建立期；台北市區與信義永康地理集中；小鬼適合入門引導架構"},
+  {id:"yuanshan",  name:"圓山花博",group:"C",  wave:1,sup:"gui",
+   alertFlag:false,
+   traits:["群組：低","衛教：大多不熟悉","TAM最小(214)","教練資歷淺","志願W1✓"],
+   reason:"C群最低潛力、首次專案、教練資歷淺；台北市區同小鬼集中；小鬼以陪伴式帶法、節奏輕緩，不造成壓力正適合"},
+
+  // W2 艾兒 (8/10)
+  {id:"zhongli",  name:"中壢高中",group:"B1", wave:2,sup:"er",
+   alertFlag:false,
+   traits:["群組：中","衛教：大多不熟悉","首次專案","教練好意思推進難","志願W2✓"],
+   reason:"B1群、志願W2首選；需要架構型督導建立SOP；艾兒有原則、給話術回饋，且中壢桃園區域集中；與平鎮環南W1錯開（硬性限制）✓"},
+  {id:"zhuwei",   name:"竹圍捷運",group:"A",  wave:2,sup:"er",
+   alertFlag:false,
+   traits:["群組：高","衛教：全員持證","需明確指令","避免一次太多","志願W2→調整"],
+   reason:"A群、全員持證、新店長接手需建立架構；艾兒溫吞有原則、指令明確不轟炸，完全符合備注需求；新北淡水同艾兒桃園走廊範圍"},
+  {id:"pusin",    name:"楊梅埔心",group:"A",  wave:2,sup:"er",
+   alertFlag:false,
+   traits:["群組：中","衛教：幾乎零基礎","愛問問題","建立共識重要","志願無特定"],
+   reason:"A群但滲透率極低1%、整店初次接觸益菌；艾兒重口宣回饋與話術建議，能一步步建立共識；桃園楊梅地理同艾兒走廊"},
+
+  // W2 Gigi (8/10)
+  {id:"kegong",   name:"高雄科工館",group:"A1", wave:2,sup:"gigi",
+   alertFlag:false,
+   traits:["群組：高","衛教：大多不熟悉","首次專案","競品多","志願W2✓"],
+   reason:"A1群高潛力、群組高活躍、首次但強烈希望學實戰策略；Gigi南部出身、益菌經驗豐富、SOP紮實，正是該店需要的；高雄地區集中"},
+  {id:"jiayi",    name:"嘉義民族",group:"B",  wave:2,sup:"gigi",
+   alertFlag:false,
+   traits:["群組：低","衛教：部分熟悉","首次專案","會員接受度低","志願W2✓"],
+   reason:"B群、群組低、志願W2；Gigi溫吞有原則能給明確SOP，適合群組不活躍需要逐步建立推進流程的店；嘉義與高雄南部走廊可行"},
+  {id:"changhua", name:"彰化中正",group:"B",  wave:2,sup:"gigi",
+   alertFlag:false,
+   traits:["群組：中","衛教：大多不熟悉","店長可能離職","志願W2✓"],
+   reason:"B群、志願W2、店長可能離職需激勵型；Gigi有領導特質、架構紮實能穩定軍心；彰化與嘉義高雄南部走廊範圍"},
+
+  // W2 吐司 (8/10)
+  {id:"guting",   name:"古亭",     group:"B1", wave:2,sup:"toast",
+   alertFlag:false,
+   traits:["群組：低","衛教：部分熟悉","新人比例高","也報蛋白專案","志願W2✓"],
+   reason:"B1群、群組低習慣面對面；吐司最擅長社群媒體帶動群組活躍，是原始備注即指定吐司的店，志願W2相符；台北市區地理集中"},
+  {id:"beitou",   name:"北投",     group:"B",  wave:2,sup:"toast",
+   alertFlag:false,
+   traits:["群組：中","衛教：部分（未填表）","文宣展售需求","志願無特定"],
+   reason:"B群、對社群媒體文宣有需求；吐司擅長媒體與社群面向正適合；台北北投與古亭地理同台北市可集中處理"},
+
+  // W3 Niki (8/17)
+  {id:"fuxing",   name:"復興民權",group:"A2", wave:3,sup:"niki",
+   alertFlag:false,
+   traits:["群組：中","衛教：部分熟悉","🔵 指定Niki","群組中等但配合","志願W3✓"],
+   reason:"硬性限制：店舖指定Niki、開賣週指定8/17；台北市A2群；Niki銷售強、隨機應變，完美對應店舖的系統化衛教+售後管理目標"},
+  {id:"dali",     name:"大里中興",group:"A",  wave:3,sup:"niki",
+   alertFlag:false,
+   traits:["群組：中","衛教：準備期後足夠","曾參加2次以上","需嚴格督導","志願W2→W3調整"],
+   reason:"A群曾多次參與，需要較嚴格的督導；備注明確希望帶小目標成就感；Niki能給帶量目標與強力介入；台中與Niki北屯路線集中"},
+  {id:"beitun",   name:"北屯軍榮",group:"A",  wave:3,sup:"niki",
+   alertFlag:false,
+   traits:["群組：中","衛教：部分熟悉","🔵 指定Niki","首次專案","志願W4→W3調整"],
+   reason:"硬性限制：店舖指定Niki；A群、好學團隊、需要緊盯進度；Niki有耐心強進度確認；台中北屯地區同大里中興集中"},
+
+  // W3 Sammi (8/17)
+  {id:"shilin",   name:"士林",     group:"B",  wave:3,sup:"sammi",
+   alertFlag:false,
+   traits:["群組：低","衛教：大多不熟悉","教練需認同感","邏輯強担当","志願W3✓"],
+   reason:"B群、志願W3；Katy表示店質好有衝勁；担当Mia邏輯強需要認同感的督導→Sammi理性型溝通凝聚共識最對應；台北士林區"},
+  {id:"xinmin",   name:"新竹民生",group:"A",  wave:3,sup:"sammi",
+   alertFlag:false,
+   traits:["群組：中","衛教：部分熟悉","需督促","曾執行1次","志願W3✓"],
+   reason:"A群、志願W3首選；需要督促推進；Sammi理性緊盯型正是需要的；新竹與台北士林走廊範圍可行"},
+
+  // W4 玲玲 (8/24)
+  {id:"yongan",   name:"永和永安",group:"A1", wave:4,sup:"ling",
+   alertFlag:false,
+   traits:["群組：高","衛教：全員熟悉","曾執行1次","要求雙北外督導","志願W4✓"],
+   reason:"A1群高潛力、全員持證熟悉衛教、群組高活躍；要求雙北以外督導→玲玲來自高雄岡山符合；玲玲年資深需要配穩定成熟的店；志願W4首選"},
+  {id:"xizhi",    name:"汐止中興",group:"B2", wave:4,sup:"ling",
+   alertFlag:false,
+   traits:["群組：中","衛教：部分熟悉","首次專案","志願無特定"],
+   reason:"B2群、首次參與、穩定配合型；玲玲首度出任務需要配乖巧基礎好的店；汐止新北地理與永和永安在新北區集中"},
+
+  // W4 宜欣 (8/24)
+  {id:"tonghua",  name:"信義通化",group:"A2", wave:4,sup:"yi",
+   alertFlag:false,
+   traits:["群組：中","衛教：部分熟悉","🔵 指定宜欣","加盟主主導18年","教練年齡偏長","志願W4✓"],
+   reason:"硬性限制：指定宜欣；A2群滲透率最高(18.4%)；教練年齡偏長→需能溝通年長者的督導；宜欣暖心服務方式適合引導年長教練突破盲點；志願W4首選"},
+  {id:"xindian",  name:"新店北新",group:"B2", wave:4,sup:"yi",
+   alertFlag:false,
+   traits:["群組：中","衛教：部分熟悉","好轉反應留意","保守高齡會員","志願W2→W4調整"],
+   reason:"B2群、保守高齡會員需要暖心引導而非硬逼業績；宜欣暖心型鼓勵風格最適合；新店與信義通化均在台北南側走廊集中"},
+];
+
+const INITIAL=Object.fromEntries(STORES.map(s=>[s.id,{sup:s.sup,wave:s.wave}]));
+let ST={};
+
+async function initState(){
+  try{
+    const saved=await window.storage.get('sup_assign_v2');
+    if(saved && saved.value){
+      ST=JSON.parse(saved.value);
+    } else {
+      ST=JSON.parse(JSON.stringify(INITIAL));
+    }
+  } catch(e){
+    ST=JSON.parse(JSON.stringify(INITIAL));
+  }
+  render();
+  showToast('已載入配置 ✓',2000);
+}
+
+async function saveState(){
+  try{
+    await window.storage.set('sup_assign_v2',JSON.stringify(ST));
+    showToast('配置已儲存 ✓',2500);
+  } catch(e){
+    showToast('儲存失敗，請重試',2000);
+  }
+}
+
+function resetAll(){
+  if(!confirm('確定重置為建議初始分組？')) return;
+  ST=JSON.parse(JSON.stringify(INITIAL));
+  render();
+  showToast('已重置 ↺',2000);
+}
+
+function capInfo(supId){
+  const sup=SUPS.find(s=>s.id===supId);
+  const n=STORES.filter(s=>ST[s.id].sup===supId).length;
+  const cls=n>sup.cap?'badge-cap-over':n===sup.cap?'badge-cap-ok':'badge-cap-warn';
+  return{n,cap:sup.cap,cls};
+}
+
+function storeCard(store){
+  const st=ST[store.id];
+  return`<div class="store-card" id="sc-${store.id}" draggable="true"
+    ondragstart="onDragStart(event,'${store.id}')"
+    ondragend="onDragEnd(event,'${store.id}')">
+    <div class="sc-top">
+      <div class="sc-name">${store.name}</div>
+      ${store.alertFlag?'<div class="sc-alert" title="人力注意">!</div>':''}
+    </div>
+    <div class="sc-tags">
+      <span class="tag tag-${store.group}">${store.group}群</span>
+    </div>
+    <div class="trait-row">
+      ${store.traits.map(t=>`<span class="trait">${t}</span>`).join('')}
+    </div>
+    <div class="sc-reason">💡 ${store.reason}</div>
+    <div class="wave-row">
+      ${[1,2,3,4].map(w=>`<button class="wv${st.wave===w?' sel':''}" onclick="setWave(event,'${store.id}',${w})">W${w}</button>`).join('')}
+    </div>
+  </div>`;
+}
+
+function render(){
+  const colsEl=document.getElementById('board-cols');
+  colsEl.innerHTML=SUPS.map(sup=>{
+    const stores=STORES.filter(s=>ST[s.id].sup===sup.id);
+    const ci=capInfo(sup.id);
+    return`<div class="col">
+      <div class="col-hd">
+        <div class="col-avatar" style="background:${sup.color}">${sup.name.slice(0,2)}</div>
+        <div class="col-name">${sup.name}</div>
+        ${sup.isSenior?'':`<div class="col-style">${sup.style}</div>`}
+        ${sup.isSenior?'':`<div class="col-meta">
+          <span class="badge badge-level-${sup.level==='高'?'high':'mid'}">${sup.level}能力</span>
+          <span class="badge ${ci.cls}">${ci.n}/${ci.cap}</span>
+          <span class="badge badge-avail">${sup.avail}</span>
+        </div>`}
+      </div>
+      <div class="drop-zone" id="zone-${sup.id}"
+        ondragover="onDragOver(event,'${sup.id}')"
+        ondragleave="onDragLeave(event,'${sup.id}')"
+        ondrop="onDrop(event,'${sup.id}')">
+        ${stores.length?stores.map(s=>storeCard(s)).join(''):'<div class="empty-hint">拖入店舖</div>'}
+      </div>
+    </div>`;
+  }).join('');
+
+  const ua=STORES.filter(s=>!ST[s.id].sup);
+  document.getElementById('unassigned-zone').innerHTML=ua.length?ua.map(s=>storeCard(s)).join(''):'<div class="empty-hint">全部已分配</div>';
+  document.getElementById('ac').textContent=STORES.filter(s=>ST[s.id].sup).length;
+  document.getElementById('uc').textContent=ua.length;
+
+  const lg=document.getElementById('sup-legend');
+  if(lg) lg.innerHTML=SUPS.map(s=>`<div class="sup-row">
+    <div class="sup-dot" style="background:${s.color}"></div>
+    <div><div class="sup-rname">${s.isSenior?s.name:s.name+'・'+s.style}</div><div class="sup-rdesc">${s.isSenior?'':s.desc}</div></div>
+  </div>`).join('');
+}
+
+let dragging=null;
+function onDragStart(e,id){dragging=id;e.dataTransfer.effectAllowed='move';setTimeout(()=>document.getElementById('sc-'+id)?.classList.add('dragging'),0)}
+function onDragEnd(e,id){dragging=null;document.getElementById('sc-'+id)?.classList.remove('dragging');document.querySelectorAll('.dov').forEach(el=>el.classList.remove('dov'))}
+function onDragOver(e,z){e.preventDefault();e.dataTransfer.dropEffect='move';document.getElementById(z==='__unassigned'?'unassigned-zone':'zone-'+z)?.classList.add('dov')}
+function onDragLeave(e,z){document.getElementById(z==='__unassigned'?'unassigned-zone':'zone-'+z)?.classList.remove('dov')}
+function onDrop(e,z){e.preventDefault();if(!dragging)return;ST[dragging].sup=z==='__unassigned'?null:z;dragging=null;render()}
+function setWave(e,id,w){e.stopPropagation();ST[id].wave=w;render()}
+
+function showToast(msg,duration=2000){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),duration);
+}
+
+function showExportDialog(){document.getElementById('export-overlay').classList.add('show')}
+function hideExportDialog(){document.getElementById('export-overlay').classList.remove('show')}
+
+function doExport(){
+  const btn=document.getElementById('export-btn');
+  const progress=document.getElementById('export-progress');
+  btn.disabled=true;btn.textContent='處理中...';
+  progress.style.display='block';
+  progress.querySelector('.progress-fill').style.animation='none';
+  setTimeout(()=>{progress.querySelector('.progress-fill').style.animation='progress 2s ease-in-out forwards'},50);
+  const overlay=document.getElementById('export-overlay');
+  overlay.style.display='none';
+  setTimeout(()=>{
+    html2canvas(document.body,{
+      backgroundColor:'#EDE8FF',scale:1.5,useCORS:true,logging:false,
+      scrollX:0,scrollY:-window.scrollY,
+      windowWidth:document.documentElement.scrollWidth,
+      windowHeight:document.documentElement.scrollHeight,
+    }).then(canvas=>{
+      const link=document.createElement('a');
+      const now=new Date();
+      const dateStr=`${now.getMonth()+1}${String(now.getDate()).padStart(2,'0')}`;
+      link.download=`益菌督導分配_${dateStr}.png`;
+      link.href=canvas.toDataURL('image/png');
+      link.click();
+      overlay.style.display='';
+      btn.disabled=false;btn.textContent='📥 下載 PNG';
+      progress.style.display='none';
+      hideExportDialog();
+      showToast('已下載 PNG ✓',2500);
+    }).catch(err=>{
+      console.error(err);
+      overlay.style.display='';
+      btn.disabled=false;btn.textContent='📥 下載 PNG';
+      progress.style.display='none';
+      showToast('匯出失敗，請截圖',2000);
+    });
+  },300);
+}
+
+initState();
+</script>
+</body>
+</html>
